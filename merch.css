@@ -1,0 +1,85 @@
+.venefica-merch {
+  --venefica-ink: #0b080d;
+  background: var(--venefica-ink);
+  padding: 0 0 2.25rem;
+  overflow: hidden;
+}
+
+.venefica-merch,
+.venefica-merch * {
+  box-sizing: border-box;
+}
+
+.venefica-merch .merch-rail {
+  width: 100%;
+  overflow: hidden;
+  padding: 0.8rem 0;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.venefica-merch .merch-rail:active {
+  cursor: grabbing;
+}
+
+.venefica-merch .merch-rail + .merch-rail {
+  padding-top: 0.15rem;
+}
+
+.venefica-merch .merch-track {
+  display: flex;
+  align-items: stretch;
+  gap: 1rem;
+  width: max-content;
+  padding: 0 1rem;
+  will-change: transform;
+}
+
+.venefica-merch .merch-card {
+  display: block;
+  flex: 0 0 clamp(210px, 28vw, 340px);
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+
+.venefica-merch .merch-media {
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: #100c14;
+}
+
+.venefica-merch .merch-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+@media (max-width: 700px) {
+  .venefica-merch {
+    padding-bottom: 1.25rem;
+  }
+
+  .venefica-merch .merch-rail {
+    padding: 0.55rem 0;
+  }
+
+  .venefica-merch .merch-track {
+    gap: 0.75rem;
+    padding: 0 0.75rem;
+  }
+
+  .venefica-merch .merch-card {
+    flex-basis: clamp(170px, 58vw, 260px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .venefica-merch .merch-track {
+    will-change: auto;
+  }
+}
