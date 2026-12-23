@@ -18,7 +18,7 @@
   inset: 50% auto auto 50%;
   width: max(100%, calc(100svh * 16 / 9), 38rem);
   aspect-ratio: 16 / 9;
-  transform: translate(-50%, -50%);
+  transform: translate3d(-50%, -50%, 0);
 }
 .venefica-portal img.layer {
   position: absolute;
@@ -28,10 +28,16 @@
   height: 100%;
   max-width: none;
   transform-origin: 53% 54%;
+  will-change: transform, opacity;
 }
 .venefica-portal .rubble-left { clip-path: inset(0 50% 0 0); }
 .venefica-portal .rubble-right { clip-path: inset(0 0 0 50%); }
-.venefica-portal .grade, .venefica-portal .blackout { position: absolute; inset: 0; opacity: 0; }
+.venefica-portal .grade, .venefica-portal .blackout {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  will-change: opacity;
+}
 .venefica-portal .grade { background: radial-gradient(ellipse at 53% 54%, #a93bd31f, #1c0925 76%, var(--venefica-ink)); }
 .venefica-portal .blackout { background: var(--venefica-ink); }
 .venefica-portal .art::after {
@@ -41,9 +47,25 @@
   background: linear-gradient(180deg, #0b080dba, transparent 24%, transparent 71%, var(--venefica-ink));
 }
 
+/* Top scroll progress hairline */
+.v-scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 160;
+  pointer-events: none;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, #7c24b8 0%, #c864ff 55%, #f0c9ff 100%);
+  opacity: 0.88;
+}
+
 /* Optional: bring the next section into view as the portal clears. */
 .pin-spacer:has(> .venefica-portal) + [data-venefica-handoff] {
   position: relative;
+  z-index: 2;
   margin-top: -22svh;
 }
 

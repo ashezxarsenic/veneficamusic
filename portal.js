@@ -7,7 +7,21 @@
   const portal = document.querySelector('.venefica-portal');
   if (!portal) return;
   const figures = [...portal.querySelectorAll('.figure')];
+  const progressBar = document.querySelector('.v-scroll-progress');
   const media = gsap.matchMedia();
+
+  if (progressBar) {
+    gsap.to(progressBar, {
+      scaleX: 1,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: document.documentElement,
+        start: 'top top',
+        end: 'bottom bottom',
+        scrub: 0.15,
+      },
+    });
+  }
 
   // Scope animations to the portal. Reduced-motion users get the unpinned artwork.
   media.add('(prefers-reduced-motion: no-preference)', () => {
@@ -18,9 +32,11 @@
         id: 'venefica-portal',
         trigger: portal,
         start: 'top top',
-        end: () => `+=${Math.round(portal.offsetHeight * (matchMedia('(max-aspect-ratio: 4/5)').matches ? 0.95 : 1.45))}`,
+        end: () => `+=${Math.round(portal.offsetHeight * (matchMedia('(max-aspect-ratio: 4/5)').matches ? 0.95 : 1.4))}`,
         pin: true,
-        scrub: 0.45,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+        scrub: 0.42,
         // Finish the art handoff before the pin releases, even on a fast scroll.
         onLeave: (self) => self.getTween()?.progress(1),
         onLeaveBack: (self) => self.getTween()?.progress(1),

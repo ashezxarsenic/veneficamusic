@@ -1,213 +1,780 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>VENEFICA — No One Is Coming To Save Us</title>
   <meta name="description" content="Venefica — No One Is Coming To Save Us. Listen, explore the release, and enter the world.">
-  <link rel="preload" as="image" href="https://i.ibb.co/p6np23yY/Background-1.jpg">
-  <link rel="preload" as="image" href="img/front-cover.jpg">
+  <link rel="preload" as="image" href="optimized/background_1.webp">
+  <link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Gothic&family=Six+Caps&family=Special+Elite&display=swap">
+  <!-- Adobe Fonts drop-in slot: uncomment with your Kit ID, then set --font-body in site.css -->
+  <!-- <link rel="stylesheet" href="https://use.typekit.net/YOUR_KIT_ID.css"> -->
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="merch.css">
   <link rel="stylesheet" href="site.css">
   <script defer src="vendor/gsap.min.js"></script>
-  <script defer src="vendor/ScrollTrigger.min.js"></script>
-  <script defer src="vendor/ScrollToPlugin.min.js"></script>
-  <script defer src="vendor/Draggable.min.js"></script>
-  <script defer src="vendor/InertiaPlugin.min.js"></script>
+  <script defer src="vendor/scrolltrigger.min.js"></script>
+  <script defer src="vendor/scrolltoplugin.min.js"></script>
+  <script defer src="vendor/draggable.min.js"></script>
+  <script defer src="vendor/inertiaplugin.min.js"></script>
   <script defer src="portal.js"></script>
   <script defer src="merch.js"></script>
   <script defer src="site.js"></script>
 </head>
 <body>
 
-  <nav class="v-dock" aria-label="Primary">
-    <a href="#hero" data-scroll-to="#hero">Hero</a>
-    <a href="#news" data-scroll-to="#news">Album</a>
-    <a href="#visuals" data-scroll-to="#visuals">Visuals</a>
-    <a href="#merch" data-scroll-to="#merch">Merch</a>
-    <a href="#veneficant" data-scroll-to="#veneficant">Join</a>
-    <span class="dock-sep" aria-hidden="true"></span>
-    <a class="dock-band" href="band.html">The Band</a>
+  <div class="v-scroll-progress" aria-hidden="true"></div>
+
+  <!-- FLOATING MINI-PLAYER (appears while scrolling away from album player after playback starts) -->
+  <aside class="v-mini-player" id="miniPlayer" aria-label="Floating music player" aria-hidden="true">
+    <button type="button" class="v-mini-art" id="miniJump" aria-label="Jump to album player">
+      <img
+        src="https://res.cloudinary.com/yco7qkff/image/upload/e_trim:10/f_auto,q_auto,w_200/v1797406520/image_2faf7d8d.png"
+        alt=""
+        loading="lazy"
+        decoding="async"
+        referrerpolicy="no-referrer"
+      >
+    </button>
+    <button type="button" class="v-mini-info" id="miniInfoJump" aria-label="Scroll to full music player">
+      <span class="v-mini-track" id="miniTitle">01. Made to Decay</span>
+      <span class="v-mini-time" id="miniTime">0:00 / 2:45</span>
+    </button>
+    <div class="v-mini-controls">
+      <button type="button" class="v-mini-btn" id="miniPrev" aria-label="Previous track">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h2.5v12H6zM18 6v12l-9-6z"/></svg>
+      </button>
+      <button type="button" class="v-mini-btn v-mini-btn--play" id="miniPlay" aria-label="Play">
+        <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5L8 5.5z"/></svg>
+        <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5h3.2v13H7zM13.8 5.5H17v13h-3.2z"/></svg>
+      </button>
+      <button type="button" class="v-mini-btn" id="miniNext" aria-label="Next track">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 6H18v12h-2.5zM6 6v12l9-6z"/></svg>
+      </button>
+      <button type="button" class="v-mini-btn v-mini-btn--close" id="miniDismiss" aria-label="Close mini player">✕</button>
+    </div>
+    <span class="v-mini-progress" aria-hidden="true"><span class="v-mini-progress-fill" id="miniProgressFill"></span></span>
+  </aside>
+
+  <!-- TOP-RIGHT SHOPPING BAG TRIGGER -->
+  <button type="button" class="v-bag-trigger" id="bagTrigger" aria-label="Open shopping bag" aria-controls="bagDrawer" aria-expanded="false">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8V6a5 5 0 0 1 10 0v2h3v13H4V8h3zm2 0h6V6a3 3 0 0 0-6 0v2zm-3 2v9h12v-9H6z"/></svg>
+    <span>Bag</span>
+    <span class="v-bag-count" id="bagCount">0</span>
+  </button>
+
+  <nav class="v-dock v-dock--graphic" aria-label="Primary">
+    <a href="#hero" data-scroll-to="#hero" aria-label="Home">
+      <img src="assets/custom-type/nav-home.webp" alt="Home" width="182" height="176" decoding="async">
+    </a>
+    <img class="v-dock-star" src="assets/custom-type/nav-star.webp" alt="" aria-hidden="true" width="53" height="176" decoding="async">
+    <a href="#band" data-scroll-to="#band" aria-label="The Band">
+      <img src="assets/custom-type/nav-band.webp" alt="The Band" width="168" height="176" decoding="async">
+    </a>
+    <img class="v-dock-star" src="assets/custom-type/nav-star.webp" alt="" aria-hidden="true" width="53" height="176" decoding="async">
+    <a href="#news" data-scroll-to="#news" aria-label="The Music">
+      <img src="assets/custom-type/nav-music.webp" alt="The Music" width="180" height="176" decoding="async">
+    </a>
+    <img class="v-dock-star" src="assets/custom-type/nav-star.webp" alt="" aria-hidden="true" width="53" height="176" decoding="async">
+    <a href="#merch" data-scroll-to="#merch" aria-label="Merch">
+      <img src="assets/custom-type/nav-merch.webp" alt="Merch" width="220" height="176" decoding="async">
+    </a>
+    <img class="v-dock-star" src="assets/custom-type/nav-star.webp" alt="" aria-hidden="true" width="53" height="176" decoding="async">
+    <a href="#veneficant" data-scroll-to="#veneficant" aria-label="Join the Veneficant">
+      <img src="assets/custom-type/nav-veneficant.webp" alt="Join the Veneficant" width="365" height="176" decoding="async">
+    </a>
   </nav>
 
   <!-- HERO / PORTAL -->
   <div class="venefica-portal" id="hero" data-section role="img" aria-label="Venefica in a ruined city lit by violet fire">
     <div class="art" aria-hidden="true">
       <div class="plane">
-        <img class="layer city" src="https://i.ibb.co/p6np23yY/Background-1.jpg" alt="" width="2720" height="1530" fetchpriority="high">
-        <img class="layer figure" src="https://i.ibb.co/bg0FtphT/Layer-1-2-1.png" alt="" width="2720" height="1530">
-        <img class="layer figure" src="https://i.ibb.co/tPD72Jd8/Layer-2-3-1.png" alt="" width="2720" height="1530">
-        <img class="layer figure" src="https://i.ibb.co/TDJ411yT/Layer-3-4-1.png" alt="" width="2720" height="1530">
-        <img class="layer figure" src="https://i.ibb.co/4wf6sfTv/Layer-4-5-1.png" alt="" width="2720" height="1530">
-        <img class="layer logo" src="https://i.ibb.co/9k8yh8rh/Layer-5-6-2.png" alt="" width="2720" height="1530">
-        <img class="layer rubble rubble-left" src="https://i.ibb.co/5hQY4xX0/Layer-6-7-2.png" alt="" width="2720" height="1530">
-        <img class="layer rubble rubble-right" src="https://i.ibb.co/5hQY4xX0/Layer-6-7-2.png" alt="" width="2720" height="1530">
+        <img class="layer city" src="optimized/background_1.webp" alt="" width="1920" height="1080" fetchpriority="high" decoding="sync">
+        <img class="layer figure" src="optimized/layer_1_2.webp" alt="" width="1920" height="1080" decoding="async">
+        <img class="layer figure" src="optimized/layer_2_3.webp" alt="" width="1920" height="1080" decoding="async">
+        <img class="layer figure" src="optimized/layer_3_4.webp" alt="" width="1920" height="1080" decoding="async">
+        <img class="layer figure" src="optimized/layer_4_5.webp" alt="" width="1920" height="1080" decoding="async">
+        <img class="layer logo" src="optimized/layer_5_6.webp" alt="" width="1920" height="1080" decoding="async">
+        <img class="layer rubble rubble-left" src="optimized/layer_6_7.webp" alt="" width="1920" height="1080" decoding="async">
+        <img class="layer rubble rubble-right" src="optimized/layer_6_7.webp" alt="" width="1920" height="1080" decoding="async">
       </div>
       <div class="grade"></div>
       <div class="blackout"></div>
     </div>
   </div>
 
-  <!-- NEWS / LATEST ALBUM -->
-  <section class="v-section album-section" id="news" data-section data-venefica-handoff aria-label="Latest album">
+  <!-- CENTERED OBSIDIAN SITE WITH GOTHIC LIGHTNING & THORN BORDER -->
+  <div class="v-site-backdrop" id="siteBackdrop">
+    <div class="v-site-bg-track" aria-hidden="true">
+      <div class="v-site-bg-stage"></div>
+    </div>
+    <main class="v-site-shell" id="siteShell">
+      <div class="v-site-content">
+
+  <!-- HERO-TO-BAND MANIFESTO INTERLUDE -->
+  <section class="v-section manifesto-section" id="manifesto" aria-label="Venefica manifesto">
+    <div class="manifesto-inner reveal">
+      <blockquote class="manifesto-quote">&ldquo;We fled the fire and started our own.&rdquo;</blockquote>
+    </div>
+  </section>
+
+  <!-- THE BAND / INTERACTIVE SPOTLIGHT LINEUP -->
+  <section class="v-section band-section" id="band" data-section data-venefica-handoff aria-label="The Band">
     <div class="v-section-inner">
-      <div class="album-head reveal">
-        <div>
-          <p class="section-kicker">Latest Release / Album III</p>
-          <h2 class="section-title">No One Is <span class="soft">Coming To Save Us</span></h2>
-          <p class="dispatch">The third Venefica album. Ten songs written in the house after the fire. Turn the sleeve. Press play.</p>
-        </div>
+      <h2 class="v-graphic-heading v-graphic-heading--band reveal">
+        <img
+          src="assets/custom-type/heading-band.webp?v=2"
+          alt="The Band"
+          width="754"
+          height="681"
+          loading="eager"
+          decoding="async"
+        >
+      </h2>
+      <div class="band-stage" id="bandStage" role="group" aria-label="Venefica band members">
+        <button
+          type="button"
+          class="band-member"
+          data-member-index="0"
+          aria-pressed="false"
+        >
+          <span class="band-beam" aria-hidden="true"></span>
+          <span class="band-floor-glow" aria-hidden="true"></span>
+          <span class="band-portrait">
+            <img
+              src="https://res.cloudinary.com/yco7qkff/image/upload/e_trim:10/f_auto,q_auto,h_1000/v1797642593/Woman_wearing_black_latex_outfit_fca9d877.png"
+              alt="Tori, Venefica bassist"
+              loading="eager"
+              decoding="async"
+              referrerpolicy="no-referrer"
+            >
+          </span>
+          <span class="band-caption">
+            <span class="band-name">Tori</span>
+            <span class="band-role">Bass</span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          class="band-member"
+          data-member-index="1"
+          aria-pressed="false"
+        >
+          <span class="band-beam" aria-hidden="true"></span>
+          <span class="band-floor-glow" aria-hidden="true"></span>
+          <span class="band-portrait">
+            <img
+              src="https://res.cloudinary.com/yco7qkff/image/upload/e_trim:10/f_auto,q_auto,h_1000/v1797642580/Woman_wearing_leather_jacket_db8dc7e4.png"
+              alt="Norah, Venefica drummer"
+              loading="eager"
+              decoding="async"
+              referrerpolicy="no-referrer"
+            >
+          </span>
+          <span class="band-caption">
+            <span class="band-name">Norah</span>
+            <span class="band-role">Drums</span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          class="band-member is-active"
+          data-member-index="2"
+          aria-pressed="true"
+        >
+          <span class="band-beam" aria-hidden="true"></span>
+          <span class="band-floor-glow" aria-hidden="true"></span>
+          <span class="band-portrait">
+            <img
+              src="https://res.cloudinary.com/yco7qkff/image/upload/e_trim:10/f_auto,q_auto,h_1000/v1797642974/bbianca.png"
+              alt="Bianca, Venefica singer and synth"
+              loading="eager"
+              decoding="async"
+              referrerpolicy="no-referrer"
+            >
+          </span>
+          <span class="band-caption">
+            <span class="band-name">Bianca</span>
+            <span class="band-role">Vocals · Synth</span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          class="band-member"
+          data-member-index="3"
+          aria-pressed="false"
+        >
+          <span class="band-beam" aria-hidden="true"></span>
+          <span class="band-floor-glow" aria-hidden="true"></span>
+          <span class="band-portrait">
+            <img
+              src="https://res.cloudinary.com/yco7qkff/image/upload/e_trim:10/f_auto,q_auto,h_1000/v1797642600/Woman_wearing_black_latex_outfit_9ffe155e.png"
+              alt="Jill, Venefica guitarist"
+              loading="eager"
+              decoding="async"
+              referrerpolicy="no-referrer"
+            >
+          </span>
+          <span class="band-caption">
+            <span class="band-name">Jill</span>
+            <span class="band-role">Guitar</span>
+          </span>
+        </button>
       </div>
+    </div>
+  </section>
 
-      <div class="album-layout">
-        <div class="sleeve reveal" id="sleeve">
-          <div class="sleeve-stage" id="sleeveStage">
-            <div class="sleeve-face sleeve-face--front">
-              <img src="img/front-cover.jpg" alt="Venefica — No One Is Coming To Save Us album cover" width="2560" height="1440" loading="eager" decoding="async">
-            </div>
-            <div class="sleeve-face sleeve-face--back">
-              <img src="img/back-cover.jpg" alt="Venefica — No One Is Coming To Save Us back cover and tracklist" width="1254" height="1254" loading="lazy" decoding="async">
-            </div>
-          </div>
-          <div class="sleeve-caption">
-            <span>Venefica / III</span>
-            <button type="button" class="sleeve-toggle" id="sleeveFlip" aria-pressed="false">Turn Sleeve</button>
-          </div>
-        </div>
+  <!-- SPOTLIGHT HORIZONTAL SCROLL GALLERY -->
+  <section class="v-section spot-section" id="gallery" data-section aria-label="Venefica photo gallery">
+    <div class="spot-stage" id="spotStage">
+      <div class="spot-ambient" aria-hidden="true"></div>
 
-        <div class="player reveal" aria-label="Music player">
-          <div class="player-topline">
-            <span>Now Playing</span>
-            <span class="deck-state" id="deckState">Ready</span>
-          </div>
-
-          <div class="now-row">
-            <div class="now-num" id="nowNum">01</div>
-            <div>
-              <span class="now-label">Venefica</span>
-              <p class="now-title" id="nowTitle">Made to Decay</p>
-            </div>
-            <div class="player-controls">
-              <button class="pctl" id="prevBtn" type="button" aria-label="Previous track">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.5v14H6zM19 5v14L9 12z"/></svg>
-              </button>
-              <button class="pctl pctl-play" id="playBtn" type="button" aria-label="Play">
-                <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5L8 5.5z"/></svg>
-                <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5h3v13H7zM14 5.5h3v13h-3z"/></svg>
-              </button>
-              <button class="pctl" id="nextBtn" type="button" aria-label="Next track">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5H18v14h-2.5zM5 5v14l10-7z"/></svg>
-              </button>
-            </div>
+      <div class="spot-viewport" id="spotViewport">
+        <div class="spot-track" id="spotTrack" role="list" aria-label="Venefica spotlight gallery">
+          <div class="spot-item" role="listitem">
+            <button
+              type="button"
+              class="spot-card is-spotlight"
+              data-spot-idx="0"
+              data-full="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_1800/v1797720020/Four_women_posing_in_structure_274cbe6e.webp"
+              aria-label="Inspect photograph 1 of 12"
+            >
+              <span class="spot-glow" aria-hidden="true"></span>
+              <span class="spot-frame">
+                <img
+                  src="https://res.cloudinary.com/yco7qkff/image/upload/c_fill,g_auto,w_1200,h_800/f_auto,q_auto/v1797720020/Four_women_posing_in_structure_274cbe6e.webp"
+                  alt="Venefica posing together inside an architectural structure"
+                  width="1200"
+                  height="800"
+                  loading="eager"
+                  decoding="async"
+                  referrerpolicy="no-referrer"
+                >
+                <span class="spot-veil" aria-hidden="true"></span>
+              </span>
+            </button>
           </div>
 
-          <div class="scope-wrap">
-            <canvas id="scope" aria-hidden="true"></canvas>
+          <div class="spot-item" role="listitem">
+            <button
+              type="button"
+              class="spot-card"
+              data-spot-idx="1"
+              data-full="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_1800/v1797719931/Band_members_performing_on_stage_c088ff55.webp"
+              aria-label="Inspect photograph 2 of 12"
+            >
+              <span class="spot-glow" aria-hidden="true"></span>
+              <span class="spot-frame">
+                <img
+                  src="https://res.cloudinary.com/yco7qkff/image/upload/c_fill,g_auto,w_1200,h_800/f_auto,q_auto/v1797719931/Band_members_performing_on_stage_c088ff55.webp"
+                  alt="Venefica band members performing live on stage"
+                  width="1200"
+                  height="800"
+                  loading="eager"
+                  decoding="async"
+                  referrerpolicy="no-referrer"
+                >
+                <span class="spot-veil" aria-hidden="true"></span>
+              </span>
+            </button>
           </div>
 
-          <div class="scrub-row">
-            <span class="time" id="tCur">0:00</span>
-            <div class="scrub" id="scrub" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-              <div class="scrub-fill" id="scrubFill"></div>
-            </div>
-            <span class="time" id="tDur">0:00</span>
+          <div class="spot-item" role="listitem">
+            <button
+              type="button"
+              class="spot-card"
+              data-spot-idx="2"
+              data-full="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_1800/v1797719913/ANqvLOb5WW6WTLf7GAoZqJtGsaxdEn_lwok-Gus-p9LwNToAFCh5nq8jgqh1mVRpwF7hDSuF14pbH3pr.webp"
+              aria-label="Inspect photograph 3 of 12"
+            >
+              <span class="spot-glow" aria-hidden="true"></span>
+              <span class="spot-frame">
+                <img
+                  src="https://res.cloudinary.com/yco7qkff/image/upload/c_fill,g_auto,w_1200,h_800/f_auto,q_auto/v1797719913/ANqvLOb5WW6WTLf7GAoZqJtGsaxdEn_lwok-Gus-p9LwNToAFCh5nq8jgqh1mVRpwF7hDSuF14pbH3pr.webp"
+                  alt="Venefica live concert still"
+                  width="1200"
+                  height="800"
+                  loading="eager"
+                  decoding="async"
+                  referrerpolicy="no-referrer"
+                >
+                <span class="spot-veil" aria-hidden="true"></span>
+              </span>
+            </button>
           </div>
 
-          <ol class="tracklist" id="trackList" aria-label="Tracklist"></ol>
-          <p class="player-note">Tracks 01 and 10 are available to play now. More previews can be added anytime.</p>
+          <div class="spot-item" role="listitem">
+            <button
+              type="button"
+              class="spot-card"
+              data-spot-idx="3"
+              data-full="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_1800/v1797663020/ANqvLOaqmg-XElnzmeuHxq1tRVPrV4-CbQeRDfsbqGwnLr63E2ChkHek_QiBjrtuzWs_FLqH7bWRcuQh_1.png"
+              aria-label="Inspect photograph 4 of 12"
+            >
+              <span class="spot-glow" aria-hidden="true"></span>
+              <span class="spot-frame">
+                <img
+                  src="https://res.cloudinary.com/yco7qkff/image/upload/c_fill,g_auto,w_1200,h_800/f_auto,q_auto/v1797663020/ANqvLOaqmg-XElnzmeuHxq1tRVPrV4-CbQeRDfsbqGwnLr63E2ChkHek_QiBjrtuzWs_FLqH7bWRcuQh_1.png"
+                  alt="Venefica band editorial portrait"
+                  width="1200"
+                  height="800"
+                  loading="eager"
+                  decoding="async"
+                  referrerpolicy="no-referrer"
+                >
+                <span class="spot-veil" aria-hidden="true"></span>
+              </span>
+            </button>
+          </div>
 
-          <audio id="albumAudio" preload="metadata"></audio>
+          <div class="spot-item" role="listitem">
+            <button
+              type="button"
+              class="spot-card"
+              data-spot-idx="4"
+              data-full="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_1800/v1797719885/AEOJRHc-zML7PmPZ9nYSQBSPLhBqhI6DUE5T8zUtHNF2dRz2vXYnfrFPumaUpGY4mooGR6CngaFAVAQK.webp"
+              aria-label="Inspect photograph 5 of 12"
+            >
+              <span class="spot-glow" aria-hidden="true"></span>
+              <span class="spot-frame">
+                <img
+                  src="https://res.cloudinary.com/yco7qkff/image/upload/c_fill,g_auto,w_1200,h_800/f_auto,q_auto/v1797719885/AEOJRHc-zML7PmPZ9nYSQBSPLhBqhI6DUE5T8zUtHNF2dRz2vXYnfrFPumaUpGY4mooGR6CngaFAVAQK.webp"
+                  alt="Venefica atmospheric performance shot"
+                  width="1200"
+                  height="800"
+                  loading="eager"
+                  decoding="async"
+                  referrerpolicy="no-referrer"
+                >
+                <span class="spot-veil" aria-hidden="true"></span>
+              </span>
+            </button>
+          </div>
+
+          <div class="spot-item" role="listitem">
+            <button
+              type="button"
+              class="spot-card"
+              data-spot-idx="5"
+              data-full="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_1800/v1797719884/1000001373-jpg-2-K-20260923163427.webp"
+              aria-label="Inspect photograph 6 of 12"
+            >
+              <span class="spot-glow" aria-hidden="true"></span>
+              <span class="spot-frame">
+                <img
+                  src="https://res.cloudinary.com/yco7qkff/image/upload/c_fill,g_auto,w_1200,h_800/f_auto,q_auto/v1797719884/1000001373-jpg-2-K-20260923163427.webp"
+                  alt="Venefica studio session portrait"
+                  width="1200"
+                  height="800"
+                  loading="eager"
+                  decoding="async"
+                  referrerpolicy="no-referrer"
+                >
+                <span class="spot-veil" aria-hidden="true"></span>
+              </span>
+            </button>
+          </div>
+
+          <div class="spot-item" role="listitem">
+            <button
+              type="button"
+              class="spot-card"
+              data-spot-idx="6"
+              data-full="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_1800/v1797720206/Band_posing_for_photoshoot_c1c4e885.webp"
+              aria-label="Inspect photograph 7 of 12"
+            >
+              <span class="spot-glow" aria-hidden="true"></span>
+              <span class="spot-frame">
+                <img
+                  src="https://res.cloudinary.com/yco7qkff/image/upload/c_fill,g_auto,w_1200,h_800/f_auto,q_auto/v1797720206/Band_posing_for_photoshoot_c1c4e885.webp"
+                  alt="Venefica posing for a dark editorial photoshoot"
+                  width="1200"
+                  height="800"
+                  loading="eager"
+                  decoding="async"
+                  referrerpolicy="no-referrer"
+                >
+                <span class="spot-veil" aria-hidden="true"></span>
+              </span>
+            </button>
+          </div>
+
+          <div class="spot-item" role="listitem">
+            <button
+              type="button"
+              class="spot-card"
+              data-spot-idx="7"
+              data-full="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_1800/v1797720190/ANqvLOYygsoRicvDGa40ZWWL20P7w1xzEv7vY8EA_vgkJBIor2je1kHB60Xdj30I-nUAMZNrJlu4qXQd.png"
+              aria-label="Inspect photograph 8 of 12"
+            >
+              <span class="spot-glow" aria-hidden="true"></span>
+              <span class="spot-frame">
+                <img
+                  src="https://res.cloudinary.com/yco7qkff/image/upload/c_fill,g_auto,w_1200,h_800/f_auto,q_auto/v1797720190/ANqvLOYygsoRicvDGa40ZWWL20P7w1xzEv7vY8EA_vgkJBIor2je1kHB60Xdj30I-nUAMZNrJlu4qXQd.png"
+                  alt="Venefica dark visual portrait"
+                  width="1200"
+                  height="800"
+                  loading="eager"
+                  decoding="async"
+                  referrerpolicy="no-referrer"
+                >
+                <span class="spot-veil" aria-hidden="true"></span>
+              </span>
+            </button>
+          </div>
+
+          <div class="spot-item" role="listitem">
+            <button
+              type="button"
+              class="spot-card"
+              data-spot-idx="8"
+              data-full="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_1800/v1797678418/Female_metal_band_performing_428fe0f8.jpg"
+              aria-label="Inspect photograph 9 of 12"
+            >
+              <span class="spot-glow" aria-hidden="true"></span>
+              <span class="spot-frame">
+                <img
+                  src="https://res.cloudinary.com/yco7qkff/image/upload/c_fill,g_auto,w_1200,h_800/f_auto,q_auto/v1797678418/Female_metal_band_performing_428fe0f8.jpg"
+                  alt="Venefica performing under dark concert lights"
+                  width="1200"
+                  height="800"
+                  loading="eager"
+                  decoding="async"
+                  referrerpolicy="no-referrer"
+                >
+                <span class="spot-veil" aria-hidden="true"></span>
+              </span>
+            </button>
+          </div>
+
+          <div class="spot-item" role="listitem">
+            <button
+              type="button"
+              class="spot-card"
+              data-spot-idx="9"
+              data-full="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_1800/v1797662977/1000001373.jpg_20260918134056.jpeg_e53a4c0f_2K.png"
+              aria-label="Inspect photograph 10 of 12"
+            >
+              <span class="spot-glow" aria-hidden="true"></span>
+              <span class="spot-frame">
+                <img
+                  src="https://res.cloudinary.com/yco7qkff/image/upload/c_fill,g_auto,w_1200,h_800/f_auto,q_auto/v1797662977/1000001373.jpg_20260918134056.jpeg_e53a4c0f_2K.png"
+                  alt="Venefica editorial group shot"
+                  width="1200"
+                  height="800"
+                  loading="eager"
+                  decoding="async"
+                  referrerpolicy="no-referrer"
+                >
+                <span class="spot-veil" aria-hidden="true"></span>
+              </span>
+            </button>
+          </div>
+
+          <div class="spot-item" role="listitem">
+            <button
+              type="button"
+              class="spot-card"
+              data-spot-idx="10"
+              data-full="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_1800/v1797662976/1dc21d13-6a4c-419a-b8c1-5b3bda7dc827.png_afdc64ef_2K.jpg_802db917_2K_1.jpg"
+              aria-label="Inspect photograph 11 of 12"
+            >
+              <span class="spot-glow" aria-hidden="true"></span>
+              <span class="spot-frame">
+                <img
+                  src="https://res.cloudinary.com/yco7qkff/image/upload/c_fill,g_auto,w_1200,h_800/f_auto,q_auto/v1797662976/1dc21d13-6a4c-419a-b8c1-5b3bda7dc827.png_afdc64ef_2K.jpg_802db917_2K_1.jpg"
+                  alt="Venefica live stage lighting scene"
+                  width="1200"
+                  height="800"
+                  loading="eager"
+                  decoding="async"
+                  referrerpolicy="no-referrer"
+                >
+                <span class="spot-veil" aria-hidden="true"></span>
+              </span>
+            </button>
+          </div>
+
+          <div class="spot-item" role="listitem">
+            <button
+              type="button"
+              class="spot-card"
+              data-spot-idx="11"
+              data-full="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_1800/v1793787455/ANqvLObnw0qx5Hwcjst9599GCiNeVy9U9nyRB0AYKN5psNTElQg45iawevbTbc4bi3QAQKWj84gt9jgT_860b78.png"
+              aria-label="Inspect photograph 12 of 12"
+            >
+              <span class="spot-glow" aria-hidden="true"></span>
+              <span class="spot-frame">
+                <img
+                  src="https://res.cloudinary.com/yco7qkff/image/upload/c_fill,g_auto,w_1200,h_800/f_auto,q_auto/v1793787455/ANqvLObnw0qx5Hwcjst9599GCiNeVy9U9nyRB0AYKN5psNTElQg45iawevbTbc4bi3QAQKWj84gt9jgT_860b78.png"
+                  alt="Venefica closing tour photograph"
+                  width="1200"
+                  height="800"
+                  loading="eager"
+                  decoding="async"
+                  referrerpolicy="no-referrer"
+                >
+                <span class="spot-veil" aria-hidden="true"></span>
+              </span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- VISUALS / DISCOGRAPHY -->
-  <section class="v-section discog-section" id="visuals" data-section aria-label="Visuals and discography">
+  <!-- NEWS / LATEST ALBUM PLAYER -->
+  <section class="v-section album-section" id="news" data-section aria-label="Latest album">
+    <div class="v-release-stage" id="releaseStage">
+      <div class="v-release-bg" aria-hidden="true">
+        <img src="optimized/background_1.webp" alt="" loading="eager" decoding="async">
+        <div class="v-release-flames"></div>
+        <div class="v-release-sigil"></div>
+      </div>
+
+      <svg class="v-release-frame" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M 38 22 L 1562 22 L 1578 38 L 1578 862 L 1562 878 L 38 878 L 22 862 L 22 38 Z" fill="none" stroke="rgba(226, 206, 245, 0.34)" stroke-width="1.2"/>
+        <path d="M 48 32 L 1552 32 L 1568 48 L 1568 852 L 1552 868 L 48 868 L 32 852 L 32 48 Z" fill="none" stroke="rgba(226, 206, 245, 0.16)" stroke-width="1"/>
+        <rect x="19" y="436" width="6" height="28" rx="3" fill="rgba(235, 222, 248, 0.72)"/>
+        <rect x="1575" y="436" width="6" height="28" rx="3" fill="rgba(235, 222, 248, 0.72)"/>
+      </svg>
+
+      <div class="v-release-content">
+        <header class="v-release-header">
+          <div class="v-release-topline">
+            <span class="v-rule v-rule--left" aria-hidden="true"></span>
+            <div class="v-release-lockup">
+              <div class="v-logo-crop" aria-label="Venefica">
+                <img src="optimized/layer_5_6.webp" alt="Venefica" decoding="async">
+              </div>
+              <span class="v-out-now">OUT NOW</span>
+            </div>
+            <span class="v-rule v-rule--right" aria-hidden="true"></span>
+          </div>
+          <h2 class="v-release-title">NO ONE IS COMING TO SAVE US</h2>
+        </header>
+
+        <div class="v-release-body">
+          <div class="v-vinyl-showcase" id="vinylShowcase">
+            <button type="button" class="v-vinyl-art-btn" id="vinylPlayToggle" aria-label="Play or pause current track">
+              <span class="v-vinyl-aura" aria-hidden="true"></span>
+              <img
+                src="https://res.cloudinary.com/yco7qkff/image/upload/e_trim:10/f_auto,q_auto,w_1200/v1797406520/image_2faf7d8d.png"
+                alt="Venefica — No One Is Coming To Save Us album sleeve and vinyl pressing"
+                loading="eager"
+                decoding="async"
+                referrerpolicy="no-referrer"
+              >
+            </button>
+          </div>
+
+          <div class="v-tracklist-card" aria-label="Music player">
+            <div class="v-tracklist-head">
+              <span class="v-tracklist-heading">TRACKLIST</span>
+              <span class="v-tracklist-state" id="deckState" aria-live="polite"></span>
+            </div>
+
+            <ol class="v-tracklist" id="trackList" aria-label="Tracklist"></ol>
+
+            <div class="v-transport" id="playerTransport" aria-label="Playback controls">
+              <div class="v-transport-btns">
+                <button class="v-tbtn" id="prevBtn" type="button" aria-label="Previous playable track">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h2.5v12H6zM18 6v12l-9-6z"/></svg>
+                </button>
+                <button class="v-tbtn v-tbtn--play" id="playBtn" type="button" aria-label="Play">
+                  <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5L8 5.5z"/></svg>
+                  <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5.5h3.2v13H7zM13.8 5.5H17v13h-3.2z"/></svg>
+                </button>
+                <button class="v-tbtn" id="nextBtn" type="button" aria-label="Next playable track">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 6H18v12h-2.5zM6 6v12l9-6z"/></svg>
+                </button>
+              </div>
+
+              <div class="v-transport-meta">
+                <div class="v-transport-now">
+                  <span class="v-transport-track" id="nowTitle">01. Made to Decay</span>
+                  <span class="v-transport-times"><span id="tCur">0:00</span> / <span id="tDur">0:00</span></span>
+                </div>
+                <div class="v-scrub" id="scrub" role="slider" tabindex="0" aria-label="Seek track position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                  <div class="v-scrub-fill" id="scrubFill"></div>
+                </div>
+              </div>
+            </div>
+
+            <p class="v-player-notice" id="playerNotice" aria-live="polite"></p>
+            <audio id="albumAudio" preload="metadata"></audio>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VISUALS / VINYL PRESSINGS -->
+  <section class="v-section discog-section" id="visuals" data-section aria-label="Venefica vinyl editions">
     <div class="v-section-inner">
-      <div class="discog-head reveal">
-        <p class="section-kicker">Visuals / Release World</p>
-        <h2 class="section-title">Built From <span class="soft">The Ruins</span></h2>
-        <p class="discog-intro">Fragments, covers, and artifacts from the Venefica world.</p>
-      </div>
+      <h2 class="v-graphic-heading v-graphic-heading--music reveal">
+        <img
+          src="assets/custom-type/heading-music.webp?v=2"
+          alt="The Music"
+          width="596"
+          height="500"
+          loading="lazy"
+          decoding="async"
+        >
+      </h2>
+      <div class="vinyl-grid" aria-label="Vinyl pressings">
+        <figure class="vinyl-item reveal parallax-float">
+          <button
+            type="button"
+            class="vinyl-trigger"
+            data-vinyl-index="0"
+            data-vinyl-title="Venefica (Self-Titled)"
+            data-back-src="https://res.cloudinary.com/yco7qkff/image/upload/e_trim:10/c_fill,w_1200,h_1200,g_center/f_auto,q_auto/v1797680601/selftitledback.png"
+            data-back-alt="Venefica Self-Titled back sleeve showing track titles"
+            aria-label="View back sleeve and tracklist for Venefica Self-Titled"
+          >
+            <span class="vinyl-glow" aria-hidden="true"></span>
+            <img
+              src="https://res.cloudinary.com/yco7qkff/image/upload/e_make_transparent:10,co_rgb:ffffff/e_trim:10/f_png,q_auto,w_1200/v1797590177/copy_of_unnamedwebp_23783688.jpg"
+              alt="Venefica purple lightning sleeve and translucent purple vinyl"
+              loading="lazy"
+              decoding="async"
+              referrerpolicy="no-referrer"
+            >
+          </button>
+        </figure>
 
-      <div class="release-grid">
-        <figure class="release-card reveal">
-          <div class="release-media">
-            <img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_1100/v1797405967/dips2.png" alt="Venefica visual artwork" loading="lazy" decoding="async">
-          </div>
-          <figcaption class="release-meta"><span>No One Is Coming To Save Us</span><span>III</span></figcaption>
+        <figure class="vinyl-item reveal parallax-float">
+          <button
+            type="button"
+            class="vinyl-trigger"
+            data-vinyl-index="1"
+            data-vinyl-title="Drowning in Plain Sight"
+            data-back-src="https://res.cloudinary.com/yco7qkff/image/upload/e_trim:10/c_fill,w_1200,h_1200,g_center/f_auto,q_auto/v1797405967/dips2.png"
+            data-back-alt="Drowning in Plain Sight back sleeve showing track titles"
+            aria-label="View back sleeve and tracklist for Drowning in Plain Sight"
+          >
+            <span class="vinyl-glow" aria-hidden="true"></span>
+            <img
+              src="https://res.cloudinary.com/yco7qkff/image/upload/e_trim:10/f_auto,q_auto,w_1200/v1797406370/drowning.png_89bf8bab.png"
+              alt="Venefica underwater figure sleeve and deep violet vinyl"
+              loading="lazy"
+              decoding="async"
+              referrerpolicy="no-referrer"
+            >
+          </button>
         </figure>
-        <figure class="release-card reveal">
-          <div class="release-media">
-            <img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_1100/v1797373234/content.png" alt="Venefica visual artwork" loading="lazy" decoding="async">
-          </div>
-          <figcaption class="release-meta"><span>No One Is Coming To Save Us</span><span>III</span></figcaption>
-        </figure>
-        <figure class="release-card reveal">
-          <div class="release-media">
-            <img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_1100/v1797373214/61d9a830-95f3-4f82-b3b4-e1253cc83473.png" alt="Venefica visual artwork" loading="lazy" decoding="async">
-          </div>
-          <figcaption class="release-meta"><span>The Last Beautiful Thing</span><span>Archive</span></figcaption>
-        </figure>
-      </div>
 
-      <div class="cutout-row" aria-label="Floating visual artifacts">
-        <figure class="cutout reveal parallax-float">
-          <div class="cutout-glow" aria-hidden="true"></div>
-          <img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_1200/v1797406370/drowning.png_89bf8bab.png" alt="Venefica visual cutout" loading="lazy" decoding="async">
+        <figure class="vinyl-item reveal parallax-float">
+          <button
+            type="button"
+            class="vinyl-trigger"
+            data-vinyl-index="2"
+            data-vinyl-title="Venefica — Archive Edition"
+            data-back-src="https://res.cloudinary.com/yco7qkff/image/upload/e_trim:10/c_fill,w_1200,h_1200,g_center/f_auto,q_auto/v1797373214/61d9a830-95f3-4f82-b3b4-e1253cc83473.png"
+            data-back-alt="Venefica Archive Edition back sleeve showing track titles"
+            aria-label="View back sleeve and tracklist for Venefica Archive Edition"
+          >
+            <span class="vinyl-glow" aria-hidden="true"></span>
+            <img
+              src="https://res.cloudinary.com/yco7qkff/image/upload/e_trim:10/f_auto,q_auto,w_1200/v1797406521/image_90c776ad_1.png"
+              alt="Venefica gas mask artwork sleeve and smoky violet marble vinyl"
+              loading="lazy"
+              decoding="async"
+              referrerpolicy="no-referrer"
+            >
+          </button>
         </figure>
-        <figure class="cutout reveal parallax-float">
-          <div class="cutout-glow" aria-hidden="true"></div>
-          <img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_1200/v1797406520/image_2faf7d8d.png" alt="Venefica visual cutout" loading="lazy" decoding="async">
-        </figure>
-        <figure class="cutout reveal parallax-float">
-          <div class="cutout-glow" aria-hidden="true"></div>
-          <img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_1200/v1797406521/image_90c776ad_1.png" alt="Venefica visual cutout" loading="lazy" decoding="async">
+
+        <figure class="vinyl-item reveal parallax-float">
+          <button
+            type="button"
+            class="vinyl-trigger"
+            data-vinyl-index="3"
+            data-vinyl-title="No One Is Coming To Save Us"
+            data-back-src="https://res.cloudinary.com/yco7qkff/image/upload/e_trim:10/c_fill,w_1200,h_1200,g_center/f_auto,q_auto/v1797373234/content.png"
+            data-back-alt="No One Is Coming To Save Us back sleeve showing track titles"
+            aria-label="View back sleeve and tracklist for No One Is Coming To Save Us"
+          >
+            <span class="vinyl-glow" aria-hidden="true"></span>
+            <img
+              src="https://res.cloudinary.com/yco7qkff/image/upload/e_trim:10/f_auto,q_auto,w_1200/v1797406520/image_2faf7d8d.png"
+              alt="Venefica violet flame bust sleeve and plum translucent vinyl"
+              loading="lazy"
+              decoding="async"
+              referrerpolicy="no-referrer"
+            >
+          </button>
         </figure>
       </div>
     </div>
   </section>
 
-  <!-- MERCH (kept minimal) -->
+  <!-- MERCH (interactive lookbook + quick-view & bag) -->
   <section class="venefica-merch" id="merch" data-section aria-label="Venefica merch">
+    <figure class="merch-hero-display">
+      <img
+        src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_1600/v1797678628/Venefica_merchandise_display_on___1c97f2f4.png"
+        alt="Venefica Merch — Order Now display"
+        width="1600"
+        height="900"
+        loading="eager"
+        decoding="async"
+        referrerpolicy="no-referrer"
+      >
+    </figure>
+
     <div class="merch-rail">
       <div class="merch-track" data-merch-row="new">
-        <figure class="merch-card"><div class="merch-media"><img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_900/v1797376629/Purple_shirt_with_graphics_1ea6321d.png" alt="" loading="lazy" decoding="async"></div></figure>
-        <figure class="merch-card"><div class="merch-media"><img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_900/v1797376593/hornshalo.png" alt="" loading="lazy" decoding="async"></div></figure>
-        <figure class="merch-card"><div class="merch-media"><img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_900/v1797377163/Black_babydoll_t-shirt_with_text_7df8fc98.png" alt="" loading="lazy" decoding="async"></div></figure>
-        <figure class="merch-card"><div class="merch-media"><img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_900/v1797365089/Text_printed_on_tank_top_bd80828a.png" alt="" loading="lazy" decoding="async"></div></figure>
-        <figure class="merch-card"><div class="merch-media"><img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_900/v1797378268/Shirt_displaying_text_8620dbf4.png" alt="" loading="lazy" decoding="async"></div></figure>
+        <figure class="merch-card" data-merch-id="m01" aria-label="Inspect Violet Ruin Graphic Tee, $42"><div class="merch-media"><img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_640/v1797376629/Purple_shirt_with_graphics_1ea6321d.png" alt="Violet Ruin Graphic Tee" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="merch-hover-bar"><span class="merch-hover-name">Violet Ruin Graphic Tee</span><span class="merch-hover-price">$42</span></span></div></figure>
+        <figure class="merch-card" data-merch-id="m02" aria-label="Inspect Horns Beneath the Halo Tee, $44"><div class="merch-media"><img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_640/v1797376593/hornshalo.png" alt="Horns Beneath the Halo Tee" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="merch-hover-bar"><span class="merch-hover-name">Horns Beneath the Halo Tee</span><span class="merch-hover-price">$44</span></span></div></figure>
+        <figure class="merch-card" data-merch-id="m03" aria-label="Inspect Venefica Babydoll Tee, $38"><div class="merch-media"><img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_640/v1797377163/Black_babydoll_t-shirt_with_text_7df8fc98.png" alt="Venefica Babydoll Tee" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="merch-hover-bar"><span class="merch-hover-name">Venefica Babydoll Tee</span><span class="merch-hover-price">$38</span></span></div></figure>
+        <figure class="merch-card" data-merch-id="m04" aria-label="Inspect No One Saves Us Tank, $34"><div class="merch-media"><img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_640/v1797365089/Text_printed_on_tank_top_bd80828a.png" alt="No One Saves Us Tank" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="merch-hover-bar"><span class="merch-hover-name">No One Saves Us Tank</span><span class="merch-hover-price">$34</span></span></div></figure>
+        <figure class="merch-card" data-merch-id="m05" aria-label="Inspect Ashes Typography Tee, $40"><div class="merch-media"><img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_640/v1797378268/Shirt_displaying_text_8620dbf4.png" alt="Ashes Typography Tee" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="merch-hover-bar"><span class="merch-hover-name">Ashes Typography Tee</span><span class="merch-hover-price">$40</span></span></div></figure>
       </div>
     </div>
 
     <div class="merch-rail">
       <div class="merch-track" data-merch-row="rest">
-        <figure class="merch-card"><div class="merch-media"><img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_900/v1797365156/venefica_tshirt___tank___hoody_mockups__10.png" alt="" loading="lazy" decoding="async"></div></figure>
-        <figure class="merch-card"><div class="merch-media"><img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_900/v1797365140/venefica_tshirt___tank___hoody_mockups__6.png" alt="" loading="lazy" decoding="async"></div></figure>
-        <figure class="merch-card"><div class="merch-media"><img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_900/v1797365101/Tshirt_mockup_with_images_ab4f4d7f.png" alt="" loading="lazy" decoding="async"></div></figure>
-        <figure class="merch-card"><div class="merch-media"><img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_900/v1797365069/Lilac_t-shirt_with_typography_text_665f0ea8.png" alt="" loading="lazy" decoding="async"></div></figure>
-        <figure class="merch-card"><div class="merch-media"><img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_900/v1797364925/AEOJRHefNFU3sVILUY2XHT11XNuMmAV4ICKWLmN_n64LZQEu3Fj5LulrlyL3w9qp-9K06velk1dfPSKL.png" alt="" loading="lazy" decoding="async"></div></figure>
-        <figure class="merch-card"><div class="merch-media"><img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_900/v1797364926/AEOJRHeJ98JmomDalGNjHbQb_tARo9riTg-AbawWY2aWfaYzSGXIZu2TDRfdbfULa0NwXa5H6ZQw-hmX.png" alt="" loading="lazy" decoding="async"></div></figure>
-        <figure class="merch-card"><div class="merch-media"><img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_900/v1797364962/ANqvLObcvSJhkl5OH-4b-D0GjUKPE6edHnd1WU0VSOVyccIDFf4Sv8nUnWomNcuqM1jHrKe8piZLUtdT.png" alt="" loading="lazy" decoding="async"></div></figure>
-        <figure class="merch-card"><div class="merch-media"><img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_900/v1797364992/Girl_tank_top_mockup_9d925e19.jpg" alt="" loading="lazy" decoding="async"></div></figure>
-        <figure class="merch-card"><div class="merch-media"><img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_900/v1797365020/Hourglass_of_Ashes___Bon_1.jpg" alt="" loading="lazy" decoding="async"></div></figure>
-        <figure class="merch-card"><div class="merch-media"><img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_900/v1797365068/Lilac_t-shirt_with_typography_text_8d7782bf.png" alt="" loading="lazy" decoding="async"></div></figure>
-        <figure class="merch-card"><div class="merch-media"><img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_900/v1797365067/Lilac_t-shirt_with_typography_text_8b9786c9_1.png" alt="" loading="lazy" decoding="async"></div></figure>
-        <figure class="merch-card"><div class="merch-media"><img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_900/v1797377138/ANqvLOaauA421SJTRT9ouOdcJq7_XQXtWDHfwtuXlcqqJX5Wi4tbEo53c7-7HLbg4LZ-YcbAoKhAM6aA.png" alt="" loading="lazy" decoding="async"></div></figure>
-        <figure class="merch-card"><div class="merch-media"><img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_900/v1797377136/AEOJRHfWAqCJYRV9Mq6LsHXiTBM_vH741H8Br-8nSTIjDBGaRT4GB4ojYbDzx2IN7R_RglT_E0JtBz_p.png" alt="" loading="lazy" decoding="async"></div></figure>
-        <figure class="merch-card"><div class="merch-media"><img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_900/v1797377133/AEOJRHfUdx4G_zXLtrwlftGIjtTh6XzJotmGrZnalSxR_ic_ecH87x_ccLr_FLijGihqiFNOYK_3jOnU.png" alt="" loading="lazy" decoding="async"></div></figure>
-        <figure class="merch-card"><div class="merch-media"><img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_900/v1797376591/hat.png" alt="" loading="lazy" decoding="async"></div></figure>
+        <figure class="merch-card" data-merch-id="m06" aria-label="Inspect Made to Decay Heavy Tee, $42"><div class="merch-media"><img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_640/v1797365156/venefica_tshirt___tank___hoody_mockups__10.png" alt="Made to Decay Heavy Tee" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="merch-hover-bar"><span class="merch-hover-name">Made to Decay Heavy Tee</span><span class="merch-hover-price">$42</span></span></div></figure>
+        <figure class="merch-card" data-merch-id="m07" aria-label="Inspect Ruins Tour Pullover, $68"><div class="merch-media"><img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_640/v1797365140/venefica_tshirt___tank___hoody_mockups__6.png" alt="Ruins Tour Pullover" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="merch-hover-bar"><span class="merch-hover-name">Ruins Tour Pullover</span><span class="merch-hover-price">$68</span></span></div></figure>
+        <figure class="merch-card" data-merch-id="m08" aria-label="Inspect After The Fire Collage Tee, $44"><div class="merch-media"><img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_640/v1797365101/Tshirt_mockup_with_images_ab4f4d7f.png" alt="After The Fire Collage Tee" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="merch-hover-bar"><span class="merch-hover-name">After The Fire Collage Tee</span><span class="merch-hover-price">$44</span></span></div></figure>
+        <figure class="merch-card" data-merch-id="m09" aria-label="Inspect Lilac Script Tee, $38"><div class="merch-media"><img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_640/v1797365069/Lilac_t-shirt_with_typography_text_665f0ea8.png" alt="Lilac Script Tee" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="merch-hover-bar"><span class="merch-hover-name">Lilac Script Tee</span><span class="merch-hover-price">$38</span></span></div></figure>
+        <figure class="merch-card" data-merch-id="m10" aria-label="Inspect Violet Static Tee, $42"><div class="merch-media"><img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_640/v1797364925/AEOJRHefNFU3sVILUY2XHT11XNuMmAV4ICKWLmN_n64LZQEu3Fj5LulrlyL3w9qp-9K06velk1dfPSKL.png" alt="Violet Static Tee" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="merch-hover-bar"><span class="merch-hover-name">Violet Static Tee</span><span class="merch-hover-price">$42</span></span></div></figure>
+        <figure class="merch-card" data-merch-id="m11" aria-label="Inspect Bleeding Sunshine Tee, $44"><div class="merch-media"><img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_640/v1797364926/AEOJRHeJ98JmomDalGNjHbQb_tARo9riTg-AbawWY2aWfaYzSGXIZu2TDRfdbfULa0NwXa5H6ZQw-hmX.png" alt="Bleeding Sunshine Tee" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="merch-hover-bar"><span class="merch-hover-name">Bleeding Sunshine Tee</span><span class="merch-hover-price">$44</span></span></div></figure>
+        <figure class="merch-card" data-merch-id="m12" aria-label="Inspect Taxidermy Angels Tee, $42"><div class="merch-media"><img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_640/v1797364962/ANqvLObcvSJhkl5OH-4b-D0GjUKPE6edHnd1WU0VSOVyccIDFf4Sv8nUnWomNcuqM1jHrKe8piZLUtdT.png" alt="Taxidermy Angels Tee" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="merch-hover-bar"><span class="merch-hover-name">Taxidermy Angels Tee</span><span class="merch-hover-price">$42</span></span></div></figure>
+        <figure class="merch-card" data-merch-id="m13" aria-label="Inspect Venefica Ribbed Tank, $34"><div class="merch-media"><img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_640/v1797364992/Girl_tank_top_mockup_9d925e19.jpg" alt="Venefica Ribbed Tank" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="merch-hover-bar"><span class="merch-hover-name">Venefica Ribbed Tank</span><span class="merch-hover-price">$34</span></span></div></figure>
+        <figure class="merch-card" data-merch-id="m14" aria-label="Inspect Hourglass of Ashes Tee, $44"><div class="merch-media"><img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_640/v1797365020/Hourglass_of_Ashes___Bon_1.jpg" alt="Hourglass of Ashes Tee" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="merch-hover-bar"><span class="merch-hover-name">Hourglass of Ashes Tee</span><span class="merch-hover-price">$44</span></span></div></figure>
+        <figure class="merch-card" data-merch-id="m15" aria-label="Inspect Lilac Sigil Tee, $38"><div class="merch-media"><img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_640/v1797365068/Lilac_t-shirt_with_typography_text_8d7782bf.png" alt="Lilac Sigil Tee" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="merch-hover-bar"><span class="merch-hover-name">Lilac Sigil Tee</span><span class="merch-hover-price">$38</span></span></div></figure>
+        <figure class="merch-card" data-merch-id="m16" aria-label="Inspect Lilac Crest Tee, $38"><div class="merch-media"><img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_640/v1797365067/Lilac_t-shirt_with_typography_text_8b9786c9_1.png" alt="Lilac Crest Tee" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="merch-hover-bar"><span class="merch-hover-name">Lilac Crest Tee</span><span class="merch-hover-price">$38</span></span></div></figure>
+        <figure class="merch-card" data-merch-id="m17" aria-label="Inspect Darkest Eyes Tee, $42"><div class="merch-media"><img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_640/v1797377138/ANqvLOaauA421SJTRT9ouOdcJq7_XQXtWDHfwtuXlcqqJX5Wi4tbEo53c7-7HLbg4LZ-YcbAoKhAM6aA.png" alt="Darkest Eyes Tee" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="merch-hover-bar"><span class="merch-hover-name">Darkest Eyes Tee</span><span class="merch-hover-price">$42</span></span></div></figure>
+        <figure class="merch-card" data-merch-id="m18" aria-label="Inspect Shattered Halo Tee, $44"><div class="merch-media"><img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_640/v1797377136/AEOJRHfWAqCJYRV9Mq6LsHXiTBM_vH741H8Br-8nSTIjDBGaRT4GB4ojYbDzx2IN7R_RglT_E0JtBz_p.png" alt="Shattered Halo Tee" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="merch-hover-bar"><span class="merch-hover-name">Shattered Halo Tee</span><span class="merch-hover-price">$44</span></span></div></figure>
+        <figure class="merch-card" data-merch-id="m19" aria-label="Inspect Phantom Ruin Tee, $42"><div class="merch-media"><img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_640/v1797377133/AEOJRHfUdx4G_zXLtrwlftGIjtTh6XzJotmGrZnalSxR_ic_ecH87x_ccLr_FLijGihqiFNOYK_3jOnU.png" alt="Phantom Ruin Tee" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="merch-hover-bar"><span class="merch-hover-name">Phantom Ruin Tee</span><span class="merch-hover-price">$42</span></span></div></figure>
+        <figure class="merch-card" data-merch-id="m20" aria-label="Inspect Venefica Embroidered Cap, $32"><div class="merch-media"><img src="https://res.cloudinary.com/yco7qkff/image/upload/f_auto,q_auto,w_640/v1797376591/hat.png" alt="Venefica Embroidered Cap" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span class="merch-hover-bar"><span class="merch-hover-name">Venefica Embroidered Cap</span><span class="merch-hover-price">$32</span></span></div></figure>
       </div>
     </div>
   </section>
 
   <!-- JOIN -->
-  <section class="v-section join-section" id="veneficant" data-section aria-label="Become a Veneficant">
+  <section class="v-section join-section" id="veneficant" data-section aria-label="Join the Veneficant">
     <div class="join-inner reveal">
       <p class="section-kicker">Mailing List</p>
-      <h2 class="join-title">Become a Veneficant</h2>
+      <h2 class="join-title join-title--graphic">
+        <img
+          src="assets/custom-type/heading-veneficant.webp"
+          alt="Join the Veneficant"
+          width="750"
+          height="346"
+          loading="lazy"
+          decoding="async"
+        >
+      </h2>
       <p class="join-copy">Get release drops, visuals, and dispatches from the ruins.</p>
       <form class="join-form" id="joinForm" action="#" method="post">
         <label class="sr-only" for="joinEmail">Email address</label>
@@ -218,11 +785,101 @@
 
       <div class="join-footer">
         <span>© Venefica</span>
-        <a href="band.html">The Band</a>
+        <a href="#band" data-scroll-to="#band">The Band</a>
         <span>No One Is Coming To Save Us</span>
       </div>
     </div>
   </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- SPOTLIGHT GALLERY FULLSCREEN LIGHTBOX -->
+  <div class="spot-lightbox" id="spotLightbox" role="dialog" aria-modal="true" aria-labelledby="spotLbCounter" hidden>
+    <div class="spot-lightbox-backdrop" data-spot-close></div>
+    <div class="spot-lightbox-stage">
+      <button type="button" class="vinyl-lightbox-btn spot-lb-nav" id="spotLbPrev" aria-label="Previous photograph">&#8249;</button>
+      <div class="spot-lb-window">
+        <div class="spot-lb-bar">
+          <span class="spot-lb-counter" id="spotLbCounter">01 / 12</span>
+          <button type="button" class="vinyl-lightbox-close-btn" id="spotLbClose" aria-label="Close photograph viewer">&#10005;</button>
+        </div>
+        <div class="spot-lb-frame">
+          <img id="spotLbImg" src="" alt="" referrerpolicy="no-referrer">
+        </div>
+      </div>
+      <button type="button" class="vinyl-lightbox-btn spot-lb-nav" id="spotLbNext" aria-label="Next photograph">&#8250;</button>
+    </div>
+  </div>
+
+  <!-- VINYL BACK-SLEEVE MODAL -->
+  <div class="vinyl-lightbox" id="vinylLightbox" role="dialog" aria-modal="true" aria-label="Album back sleeve" hidden>
+    <div class="vinyl-lightbox-backdrop" data-lightbox-close></div>
+    <button type="button" class="vinyl-lightbox-close-btn" id="vinylClose" aria-label="Close album sleeve">✕</button>
+    <div class="vinyl-lightbox-stage" data-lightbox-close>
+      <button type="button" class="vinyl-lightbox-btn vinyl-lightbox-nav vinyl-lightbox-prev" id="vinylPrev" aria-label="Previous album">‹</button>
+      <div class="vinyl-sleeve-window">
+        <div class="vinyl-sleeve-frame" id="vinylSleeveFrame">
+          <img id="vinylLightboxImg" src="" alt="" referrerpolicy="no-referrer">
+        </div>
+      </div>
+      <button type="button" class="vinyl-lightbox-btn vinyl-lightbox-nav vinyl-lightbox-next" id="vinylNext" aria-label="Next album">›</button>
+    </div>
+  </div>
+
+  <!-- MERCH QUICK-VIEW MODAL -->
+  <div class="v-merch-modal" id="merchModal" role="dialog" aria-modal="true" aria-labelledby="merchModalTitle" hidden>
+    <div class="v-merch-modal-backdrop" data-merch-close></div>
+    <div class="v-merch-modal-card">
+      <button type="button" class="v-merch-modal-close" id="merchModalClose" aria-label="Close item preview">✕</button>
+      <div class="v-merch-modal-media">
+        <img id="merchModalImg" src="" alt="" referrerpolicy="no-referrer">
+      </div>
+      <div class="v-merch-modal-info">
+        <p class="v-merch-modal-cat" id="merchModalCat">Venefica Merch</p>
+        <h3 class="v-merch-modal-title" id="merchModalTitle">Item Title</h3>
+        <p class="v-merch-modal-price" id="merchModalPrice">$42</p>
+        <p class="v-merch-modal-spec" id="merchModalSpec">Heavyweight 280gsm vintage-washed cotton.</p>
+
+        <div class="v-merch-sizes-wrap">
+          <span class="v-merch-sizes-label">Select Size</span>
+          <div class="v-merch-sizes" id="merchModalSizes" role="radiogroup" aria-label="Garment size"></div>
+        </div>
+
+        <div class="v-merch-modal-actions">
+          <button type="button" class="v-merch-add-btn" id="merchAddBtn">Add to Bag</button>
+          <button type="button" class="v-merch-viewbag-btn" id="merchViewBagBtn" hidden>View Bag</button>
+        </div>
+        <p class="v-merch-feedback" id="merchFeedback" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE-OVER SHOPPING BAG DRAWER -->
+  <div class="v-bag-drawer" id="bagDrawer" role="dialog" aria-modal="true" aria-labelledby="bagDrawerTitle" hidden>
+    <div class="v-bag-backdrop" data-bag-close></div>
+    <div class="v-bag-panel">
+      <header class="v-bag-head">
+        <div>
+          <p class="v-bag-kicker">Venefica Store</p>
+          <h3 class="v-bag-title" id="bagDrawerTitle">Your Bag</h3>
+        </div>
+        <button type="button" class="v-bag-close" id="bagClose" aria-label="Close shopping bag">✕</button>
+      </header>
+
+      <div class="v-bag-body" id="bagBody"></div>
+
+      <footer class="v-bag-foot" id="bagFoot">
+        <div class="v-bag-subtotal-row">
+          <span>Subtotal</span>
+          <strong id="bagSubtotal">$0</strong>
+        </div>
+        <button type="button" class="v-bag-checkout-btn" id="bagCheckoutBtn">Checkout</button>
+        <p class="v-bag-disclaimer">Portfolio demo store — no payment is processed.</p>
+      </footer>
+    </div>
+  </div>
 
 </body>
 </html>

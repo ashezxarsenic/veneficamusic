@@ -1,13 +1,33 @@
 .venefica-merch {
-  --venefica-ink: #0b080d;
-  background: var(--venefica-ink);
-  padding: 0 0 2.25rem;
+  --venefica-ink: #060409;
+  background: transparent;
+  padding: clamp(24px, 3vw, 44px) 0 2rem;
   overflow: hidden;
+  border-top: 0;
 }
 
 .venefica-merch,
 .venefica-merch * {
   box-sizing: border-box;
+}
+
+.venefica-merch .merch-hero-display {
+  position: relative;
+  width: min(820px, calc(100% - clamp(20px, 5vw, 64px)));
+  margin: 0 auto clamp(14px, 2.2vw, 28px);
+  background: transparent;
+}
+
+.venefica-merch .merch-hero-display img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  mix-blend-mode: lighten;
+  -webkit-mask-image: radial-gradient(ellipse 92% 92% at 50% 50%, #000 76%, transparent 100%);
+  mask-image: radial-gradient(ellipse 92% 92% at 50% 50%, #000 76%, transparent 100%);
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
 .venefica-merch .merch-rail {
@@ -16,6 +36,8 @@
   padding: 0.8rem 0;
   touch-action: pan-y;
   cursor: grab;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 4%, #000 96%, transparent 100%);
 }
 
 .venefica-merch .merch-rail:active {
@@ -36,17 +58,23 @@
 }
 
 .venefica-merch .merch-card {
+  position: relative;
   display: block;
   flex: 0 0 clamp(210px, 28vw, 340px);
   margin: 0;
   padding: 0;
   background: none;
+  cursor: pointer;
+  outline: none;
 }
 
 .venefica-merch .merch-media {
+  position: relative;
   aspect-ratio: 4 / 5;
   overflow: hidden;
-  background: #100c14;
+  background: transparent;
+  border: 0;
+  transition: box-shadow 0.25s ease;
 }
 
 .venefica-merch .merch-media img {
@@ -57,11 +85,65 @@
   user-select: none;
   -webkit-user-drag: none;
   pointer-events: none;
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.venefica-merch .merch-hover-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 28px 14px 12px;
+  background: linear-gradient(180deg, transparent 0%, rgba(10, 6, 15, 0.88) 65%, rgba(10, 6, 15, 0.96) 100%);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.24s ease, transform 0.24s ease;
+  pointer-events: none;
+}
+
+.venefica-merch .merch-hover-name {
+  font-family: var(--font-body, "Special Elite", "Courier New", Courier, monospace);
+  font-size: 12px;
+  font-weight: 400;
+  color: #f4eef9;
+  letter-spacing: 0.03em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.venefica-merch .merch-hover-price {
+  font-family: var(--font-body, "Special Elite", "Courier New", Courier, monospace);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 400;
+  color: #df9eff;
+  flex: 0 0 auto;
+}
+
+.venefica-merch .merch-card:hover .merch-media,
+.venefica-merch .merch-card:focus-visible .merch-media {
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.65);
+}
+
+.venefica-merch .merch-card:hover .merch-media img,
+.venefica-merch .merch-card:focus-visible .merch-media img {
+  transform: scale(1.035);
+}
+
+.venefica-merch .merch-card:hover .merch-hover-bar,
+.venefica-merch .merch-card:focus-visible .merch-hover-bar {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 @media (max-width: 700px) {
   .venefica-merch {
-    padding-bottom: 1.25rem;
+    padding-bottom: 1.5rem;
   }
 
   .venefica-merch .merch-rail {
@@ -76,10 +158,20 @@
   .venefica-merch .merch-card {
     flex-basis: clamp(170px, 58vw, 260px);
   }
+
+  .venefica-merch .merch-hover-bar {
+    opacity: 1;
+    transform: none;
+    padding: 22px 10px 9px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .venefica-merch .merch-track {
     will-change: auto;
+  }
+  .venefica-merch .merch-media img,
+  .venefica-merch .merch-hover-bar {
+    transition: none;
   }
 }
